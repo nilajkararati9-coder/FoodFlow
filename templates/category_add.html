@@ -1,0 +1,25 @@
+{% extends "index.html" %} {% block title %}{{ 'Edit' if editing else 'Add' }}
+Category{% endblock %} {% block content %}
+<div class="card p-4 mx-auto" style="max-width: 600px">
+  <h3>{{ 'Edit' if editing else 'Add' }} Category</h3>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}" />
+    <label class="form-label">Name</label>
+    <input
+      class="form-control mb-3"
+      name="name"
+      value="{{ record.name }}"
+      maxlength="60"
+      required
+    />
+    <label class="form-label">Description</label>
+    <textarea class="form-control mb-3" name="description" maxlength="250">
+{{ record.description or '' }}</textarea
+    >
+    <button class="btn btn-brand">Save</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('category_view') }}"
+      >Cancel</a
+    >
+  </form>
+</div>
+{% endblock %}

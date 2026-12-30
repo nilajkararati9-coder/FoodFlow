@@ -1,0 +1,94 @@
+{% extends "index.html" %} {% block title %}Dashboard · FoodFlow{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-3">Analytics Dashboard</h2>
+<div class="row g-3">
+  {% for label, value, icon, prefix in stats %}
+  <div class="col-6 col-lg-2">
+    <div class="card lift p-3 text-center h-100">
+      <i class="bi bi-{{ icon }} fs-2 text-danger"></i>
+      <h4 class="mb-0">
+        {{ prefix }}<span data-count="{{ value }}">{{ value }}</span>
+      </h4>
+      <small class="text-secondary">{{ label }}</small>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4 mt-1">
+  {% for id, title, width in [('revenue','Revenue, last 14 days',8),
+  ('status','Orders by status',4), ('top','Top 5 selling items',7),
+  ('category','Items per category',5)] %}
+  <div class="col-lg-{{ width }}">
+    <div class="card p-3 h-100">
+      <h5>{{ title }}</h5>
+      <div style="height: 300px"><canvas id="{{ id }}"></canvas></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card p-3 mt-4">
+  <h5>Recent orders</h5>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Customer</th>
+          <th>Status</th>
+          <th>Total</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in recent %}
+        <tr style="--i:{{ loop.index }}">
+          <td>{{ o.id }}</td>
+          <td>{{ o.customer }}</td>
+          <td>{{ o.status }}</td>
+          <td>₹{{ '%.2f'|format(o.total) }}</td>
+          <td>{{ o.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="text-center">No orders yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+  const data = {{ charts|tojson }};
+  const colors = ['#e11d48','#ff7a45','#fbbf24','#65a30d','#0ea5e9','#8b5cf6'];
+  function draw(id, type, label) {
+    const circular = ['doughnut', 'polarArea'].includes(type);
+    new Chart(document.getElementById(id), {
+      type,
+      data: {labels: data[id].labels, datasets: [{
+        label, data: data[id].values,
+        backgroundColor: circular ? colors : type === 'line' ? 'rgba(225,29,72,.15)' : '#ff7a45',
+        borderColor: type === 'line' ? '#e11d48' : '#fff',
+        fill: true, tension: .35, borderRadius: 8}]},
+      options: {maintainAspectRatio: false, animation: {duration: 1400},
+                plugins: {legend: {display: circular, position: 'bottom'}}}
+    });
+  }
+  draw('revenue', 'line', 'Revenue (₹)');
+  draw('status', 'doughnut', 'Orders');
+  draw('top', 'bar', 'Quantity sold');
+  draw('category', 'polarArea', 'Items');
+
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const end = Number(el.dataset.count), start = performance.now();
+    (function tick(now) {
+      const p = Math.max(0, Math.min((now - start) / 1000, 1));
+      el.textContent = Math.round(end * p).toLocaleString('en-IN');
+      if (p < 1) requestAnimationFrame(tick);
+    })(start);
+  });
+</script>
+{% endblock %}

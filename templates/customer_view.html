@@ -1,0 +1,50 @@
+{% extends "index.html" %}
+{% block title %}Customers · FoodFlow{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h2 class="fw-bold">Customers <span class="badge text-bg-secondary">{{ data.total }}</span></h2>
+  <a class="btn btn-brand align-self-center" href="{{ url_for('customer_form') }}">+ Add Customer</a>
+</div>
+
+<form class="card p-3 mb-3">
+  <div class="row g-2">
+    <div class="col-md-6"><input class="form-control" name="q" value="{{ request.args.q }}" placeholder="Search name, email or phone"></div>
+    <div class="col-md-4">
+      <select class="form-select" name="city">
+        <option value="">All cities</option>
+        {% for c in cities %}
+        <option {{ 'selected' if request.args.city == c.city }}>{{ c.city }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button class="btn btn-dark flex-fill">Filter</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('customer_view') }}">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="card table-responsive p-2">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>City</th><th>Address</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      {% for c in data.rows %}
+      <tr style="--i:{{ loop.index }}">
+        <td>{{ c.id }}</td><td class="fw-semibold">{{ c.name }}</td><td>{{ c.email }}</td>
+        <td>{{ c.phone }}</td><td>{{ c.city }}</td><td>{{ c.address }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('customer_form', record_id=c.id) }}">Edit</a>
+          <form class="d-inline" method="post" data-confirm="Delete this customer?"
+                action="{{ url_for('customer_delete', record_id=c.id) }}">
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+            <button class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-center py-4">No customers found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

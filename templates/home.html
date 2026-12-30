@@ -1,0 +1,27 @@
+{% extends "index.html" %} {% block title %}Home · FoodFlow{% endblock %} {%
+block content %}
+<h2 class="fw-bold">Hello, {{ session.user }} 👋</h2>
+<p class="text-secondary">
+  {{ 'You have full access to all modules.' if session.role == 'admin' else 'You
+  can manage customers and orders, and view the menu.' }}
+</p>
+<div class="row g-4">
+  {% for endpoint, label, icon, text in [
+  ('dashboard','Dashboard','bar-chart-fill','Statistics and charts'),
+  ('category_view','Categories','tags-fill','Menu groups'), ('food_view','Food
+  Items','egg-fried','Dishes and prices'),
+  ('customer_view','Customers','people-fill','Customer directory'),
+  ('order_view','Orders','receipt','Track and manage orders')] %}
+  <div class="col-md-4">
+    <a
+      class="card lift p-4 h-100 text-decoration-none text-dark"
+      href="{{ url_for(endpoint) }}"
+    >
+      <i class="bi bi-{{ icon }} fs-1 text-danger"></i>
+      <h5 class="mt-2">{{ label }}</h5>
+      <span class="text-secondary">{{ text }}</span>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

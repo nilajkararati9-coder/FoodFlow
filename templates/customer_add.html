@@ -1,0 +1,62 @@
+{% extends "index.html" %} {% block title %}{{ 'Edit' if editing else 'Add' }}
+Customer{% endblock %} {% block content %}
+<div class="card p-4 mx-auto" style="max-width: 650px">
+  <h3>{{ 'Edit' if editing else 'Add' }} Customer</h3>
+  <form method="post" class="row g-3">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}" />
+    <div class="col-md-6">
+      <label class="form-label">Name</label>
+      <input
+        class="form-control"
+        name="name"
+        value="{{ record.name }}"
+        maxlength="80"
+        required
+      />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Email</label>
+      <input
+        class="form-control"
+        type="email"
+        name="email"
+        value="{{ record.email }}"
+        required
+      />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Phone</label>
+      <input
+        class="form-control"
+        name="phone"
+        value="{{ record.phone }}"
+        pattern="[0-9]{10}"
+        title="10 digits"
+        required
+      />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">City</label>
+      <input
+        class="form-control"
+        name="city"
+        value="{{ record.city }}"
+        maxlength="60"
+        required
+      />
+    </div>
+    <div class="col-12">
+      <label class="form-label">Address</label>
+      <textarea class="form-control" name="address" maxlength="250" required>
+{{ record.address or '' }}</textarea
+      >
+    </div>
+    <div class="col-12">
+      <button class="btn btn-brand">Save</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('customer_view') }}"
+        >Cancel</a
+      >
+    </div>
+  </form>
+</div>
+{% endblock %}

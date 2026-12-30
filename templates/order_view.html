@@ -1,0 +1,58 @@
+{% extends "index.html" %}
+{% block title %}Orders · FoodFlow{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h2 class="fw-bold">Orders <span class="badge text-bg-secondary">{{ data.total }}</span></h2>
+  <a class="btn btn-brand align-self-center" href="{{ url_for('order_form') }}">+ New Order</a>
+</div>
+
+<form class="card p-3 mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label">Search</label>
+      <input class="form-control" name="q" value="{{ request.args.q }}" placeholder="Customer or order ID"></div>
+    <div class="col-md-3"><label class="form-label">Status</label>
+      <select class="form-select" name="status">
+        <option value="">All</option>
+        {% for s in statuses %}
+        <option {{ 'selected' if request.args.status == s }}>{{ s }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="col-md-2"><label class="form-label">From</label>
+      <input class="form-control" type="date" name="start" value="{{ request.args.start }}"></div>
+    <div class="col-md-2"><label class="form-label">To</label>
+      <input class="form-control" type="date" name="end" value="{{ request.args.end }}"></div>
+    <div class="col-md-2 d-flex gap-2">
+      <button class="btn btn-dark flex-fill">Filter</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('order_view') }}">Reset</a>
+    </div>
+  </div>
+</form>
+
+{% set badge = {'Pending':'warning','Preparing':'info','Out for Delivery':'primary',
+                'Delivered':'success','Cancelled':'danger'} %}
+<div class="card table-responsive p-2">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>#</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      {% for o in data.rows %}
+      <tr style="--i:{{ loop.index }}">
+        <td>{{ o.id }}</td><td class="fw-semibold">{{ o.customer }}</td><td>{{ o['items'] }}</td>
+        <td>₹{{ '%.2f'|format(o.total) }}</td>
+        <td><span class="badge text-bg-{{ badge[o.status] }}">{{ o.status }}</span></td>
+        <td>{{ o.created_at }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('order_form', record_id=o.id) }}">Edit</a>
+          <form class="d-inline" method="post" data-confirm="Delete this order?"
+                action="{{ url_for('order_delete', record_id=o.id) }}">
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+            <button class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-center py-4">No orders found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

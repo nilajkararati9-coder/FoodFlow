@@ -1,0 +1,32 @@
+{% extends "index.html" %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} Food{% endblock %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width:650px">
+  <h3>{{ 'Edit' if editing else 'Add' }} Food Item</h3>
+  <form method="post" class="row g-3">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <div class="col-12"><label class="form-label">Name</label>
+      <input class="form-control" name="name" value="{{ record.name }}" maxlength="80" required></div>
+    <div class="col-md-6"><label class="form-label">Category</label>
+      <select class="form-select" name="category_id" required>
+        <option value="">Select…</option>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {{ 'selected' if record and record.category_id|string == c.id|string }}>{{ c.name }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="col-md-3"><label class="form-label">Price (₹)</label>
+      <input class="form-control" type="number" step="0.01" min="0.01" max="100000" name="price" value="{{ record.price }}" required></div>
+    <div class="col-md-3"><label class="form-label">Available</label>
+      <select class="form-select" name="available">
+        <option value="1">Yes</option>
+        <option value="0" {{ 'selected' if record and record.available|string == '0' }}>No</option>
+      </select></div>
+    <div class="col-12"><label class="form-label">Description</label>
+      <textarea class="form-control" name="description" maxlength="250">{{ record.description or '' }}</textarea></div>
+    <div class="col-12">
+      <button class="btn btn-brand">Save</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('food_view') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
